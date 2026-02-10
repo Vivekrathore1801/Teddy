@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Dr. Kriti ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#ffccd5,#fff0f3);
+  text-align:center;
+  overflow:hidden;
+}
+
+.screen{
+  display:none;
+  padding:40px 20px;
+  max-width:700px;
+  margin:auto;
+}
+
+.active{display:block;}
+
+.card{
+  background:white;
+  border-radius:20px;
+  padding:25px;
+  box-shadow:0 15px 30px rgba(0,0,0,.15);
+}
+
+button{
+  padding:12px 25px;
+  border:none;
+  border-radius:30px;
+  background:#e63946;
+  color:white;
+  font-size:1rem;
+  margin:10px;
+  cursor:pointer;
+}
+
+button:hover{transform:scale(1.05);}
+
+.teddy{
+  font-size:5rem;
+  cursor:pointer;
+  position:absolute;
+}
+
+.fade{
+  animation:fade .6s;
+}
+
+@keyframes fade{
+  from{opacity:0;transform:scale(.8);}
+  to{opacity:1;}
+}
+
+@keyframes float{
+  from{transform:translateY(0);opacity:1;}
+  to{transform:translateY(-120vh);opacity:0;}
+}
+
+.hearts span{
+  position:absolute;
+  animation:float 5s linear forwards;
+}
+
+/* Heartbeat animation */
+@keyframes beat {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+.beating {
+  animation: beat 0.6s infinite;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Audio -->
+<audio id="heartbeatSound" src="heartbeat.mp3" preload="auto"></audio>
+
+<!-- SCREEN 1 -->
+<div class="screen active fade" id="s1">
+  <div class="card">
+    <h1>Hey Dr. Kriti ❤️</h1>
+    <p>This page reacts only to you.<br>Ready?</p>
+    <button onclick="next('s2')">Yes 😌</button>
+  </div>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen fade" id="s2">
+  <div class="card">
+    <h2>Quick Question 💭</h2>
+    <p>What do you love more?</p>
+    <button onclick="answer('Teddy')">Teddy 🐻</button>
+    <button onclick="answer('me')">someone 😜</button>
+  </div>
+</div>
+
+<!-- SCREEN 3 -->
+<div class="screen fade" id="s3">
+  <div class="card">
+    <h2 id="answerText"></h2>
+    <p>Catch the teddy to continue 🧸</p>
+    <button onclick="startGame()">Start Game 🎮</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen fade" id="game">
+  <p>Tap the Teddy 🧸</p>
+</div>
+
+<!-- HEARTBEAT -->
+<div class="screen fade" id="heartbeat">
+  <div class="card">
+    <h2>Put your finger on my heart ❤️</h2>
+    <div id="beatHeart" style="font-size:4.5rem;cursor:pointer;">❤️</div>
+    <p id="beatText" style="margin-top:15px;"></p>
+    <button onclick="goFinal()">Continue 💕</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="screen fade" id="final">
+  <div class="card">
+    <h1>Happy Teddy Day, Dr. Kriti 🧸❤️</h1>
+    <p>
+      You played, you chose, you felt.<br><br>
+      And now you know this —<br>
+      my heart doesn’t just beat…<br>
+      it beats for you 💖
+    </p>
+    <h3>— Yours, Vivek</h3>
+  </div>
+</div>
+
+<div class="hearts" id="hearts"></div>
+
+<script>
+let score = 0;
+let vibrationInterval = null;
+
+// navigation
+function next(id){
+  document.querySelector('.active').classList.remove('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// answer
+function answer(type){
+  next('s3');
+  document.getElementById('answerText').innerText =
+    type === 'me'
+    ? "Correct answer 😌❤️"
+    : "Cute… but you forgot someone 😏";
+}
+
+// game
+function startGame(){
+  next('game');
+  const game = document.getElementById('game');
+  const teddy = document.createElement('div');
+  teddy.innerText = '🧸';
+  teddy.className = 'teddy';
+
+  moveTeddy(teddy);
+  teddy.onclick = () => {
+    score++;
+    if(score === 5){
+      next('heartbeat');
+    }
+    moveTeddy(teddy);
+  };
+
+  game.appendChild(teddy);
+}
+
+function moveTeddy(t){
+  t.style.left = Math.random()*80+'vw';
+  t.style.top = Math.random()*70+'vh';
+}
+
+// HEARTBEAT + SOUND + VIBRATION
+const beatHeart = document.getElementById("beatHeart");
+const beatText = document.getElementById("beatText");
+const heartbeatSound = document.getElementById("heartbeatSound");
+
+heartbeatSound.loop = true;
+heartbeatSound.volume = 0.5;
+
+let isBeating = false;
+
+beatHeart.onclick = () => {
+  isBeating = !isBeating;
+  beatHeart.classList.toggle("beating");
+
+  if(isBeating){
+    heartbeatSound.play();
+    beatText.innerText =
+      "It beats faster when you touch it… because it’s yours, Dr. Kriti ❤️";
+
+    // Start vibration (mobile only)
+    if(navigator.vibrate){
+      navigator.vibrate(200);
+      vibrationInterval = setInterval(() => {
+        navigator.vibrate(200);
+      }, 600);
+    }
+  } else {
+    stopHeartbeat();
+  }
+};
+
+function stopHeartbeat(){
+  heartbeatSound.pause();
+  heartbeatSound.currentTime = 0;
+  beatText.innerText = "";
+
+  if(vibrationInterval){
+    clearInterval(vibrationInterval);
+    vibrationInterval = null;
+  }
+  if(navigator.vibrate){
+    navigator.vibrate(0);
+  }
+}
+
+// final
+function goFinal(){
+  stopHeartbeat();
+  next('final');
+  rainHearts();
+}
+
+// hearts animation
+function rainHearts(){
+  const h = document.getElementById('hearts');
+  setInterval(()=>{
+    const s=document.createElement('span');
+    s.innerText='❤️';
+    s.style.left=Math.random()*100+'vw';
+    s.style.top='100vh';
+    h.appendChild(s);
+    setTimeout(()=>s.remove(),5000);
+  },300);
+}
+</script>
+
+</body>
+</html>
